@@ -43,7 +43,7 @@ Monograph is a free Astro theme for essays, notes, and long-form writing. It is 
 
 ## Requirements
 
-- Node.js `22.12.0` or newer
+- Node.js `22.23.4` or newer
 - npm
 
 ## Getting Started

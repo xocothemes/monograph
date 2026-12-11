@@ -2,6 +2,11 @@
 
 All notable changes to Monograph are documented here.
 
+## 1.0.2 - 2026-12-11
+
+- Updated Astro to 7.5.0 and other dependencies.
+- Raised the minimum Node.js version to 22.23.4.
+
 ## 1.0.1 - 2026-10-21
 
 - Updated Astro to 7.4.1 and other dependencies.
