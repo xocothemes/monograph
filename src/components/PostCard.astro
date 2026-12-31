@@ -1,5 +1,6 @@
 ---
-import { formatDate, postHref, readingLabel, type Post } from "@/lib/posts";
+import PostMeta from "@/components/PostMeta.astro";
+import { postHref, type Post } from "@/lib/posts";
 
 interface Props {
   post: Post;
@@ -10,41 +11,22 @@ interface Props {
    */
   variant?: "lead" | "feed" | "compact";
   headingLevel?: "h2" | "h3";
-  /** Prefixes the date with a short label, e.g. "Latest". */
-  dateLabel?: string;
 }
 
-const { post, variant = "feed", headingLevel = "h2", dateLabel } = Astro.props;
-const { title, excerpt, date, author } = post.data;
+const { post, variant = "feed", headingLevel = "h2" } = Astro.props;
+const { title, excerpt, author } = post.data;
 const href = postHref(post);
 const Heading = headingLevel;
-const isoDate = date.toISOString();
-const readableDate = formatDate(date);
 ---
 
 <article class:list={["card", `card-${variant}`]}>
   <a href={href} class="link-title">
-    {
-      variant === "lead" && (
-        <p class="meta card-toprow">
-          <span class="meta-accent">
-            {dateLabel && `${dateLabel} — `}
-            <time datetime={isoDate}>{readableDate}</time>
-          </span>
-        </p>
-      )
-    }
-
     <Heading class="card-title link-title__text">{title}</Heading>
     <p class="card-excerpt">{excerpt}</p>
 
     <p class="meta card-footer">
-      {variant === "lead" ? (
-        <span>{author.name}</span>
-      ) : (
-        <time class="meta-accent" datetime={isoDate}>{readableDate}</time>
-      )}
-      {variant !== "compact" && <span>{readingLabel(post)}</span>}
+      {variant === "lead" && <span class="meta-strong">{author.name}</span>}
+      <PostMeta post={post} showReading={variant !== "compact"} />
     </p>
   </a>
 </article>
@@ -71,10 +53,6 @@ const readableDate = formatDate(date);
     margin: 1rem 0 0;
   }
 
-  .card-toprow {
-    margin: 0 0 1rem;
-  }
-
   .card-lead .card-title {
     font-size: clamp(2.1rem, 6vw, 3.75rem);
     line-height: 1.03;
@@ -82,6 +60,7 @@ const readableDate = formatDate(date);
 
   .card-lead .card-excerpt {
     max-width: 46rem;
+    margin-top: 1.25rem;
     font-size: clamp(1.125rem, 2.4vw, 1.5rem);
     line-height: 1.4;
   }
@@ -104,8 +83,8 @@ const readableDate = formatDate(date);
   .card-compact .card-excerpt {
     margin-top: 0.4rem;
     color: var(--muted-foreground);
-    font-size: 0.875rem;
-    line-height: 1.6;
+    font-size: 0.9375rem;
+    line-height: 1.55;
   }
 
   .card-compact .card-footer {

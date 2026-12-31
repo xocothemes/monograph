@@ -20,11 +20,11 @@ const hasMore = rest.length > feed.length;
   <SiteHeader posts={allPosts} />
   <main id="content" class="outer">
     <div class="inner">
-      <h1 class="sr-only">{siteConfig.name} — {siteConfig.tagline}</h1>
+      <h1 class="sr-only">{siteConfig.name}, {siteConfig.tagline}</h1>
 
       {latest && (
         <section class="pt-10 pb-[var(--space-section)] md:pt-14" aria-label="Latest post">
-          <PostCard post={latest} variant="lead" headingLevel="h2" dateLabel="Latest" />
+          <PostCard post={latest} variant="lead" headingLevel="h2" />
         </section>
       )}
 
@@ -49,7 +49,7 @@ const hasMore = rest.length > feed.length;
           <section aria-labelledby="about-heading">
             <h2 id="about-heading" class="section-title">About</h2>
             <p class="text-lg font-semibold tracking-tight">{siteConfig.name}</p>
-            <p class="mt-2 text-pretty text-sm leading-relaxed text-muted-foreground">{siteConfig.about}</p>
+            <p class="mt-2 text-pretty text-[0.9375rem] leading-relaxed text-muted-foreground">{siteConfig.about}</p>
             <div class="mt-7 border-t border-border pt-6">
               <NewsletterSignup />
             </div>
@@ -72,7 +72,7 @@ const hasMore = rest.length > feed.length;
                   <li>
                     <a href={categoryHref(category.name)} class="link-title flex items-center justify-between gap-3">
                       <span class="link-title__text text-base font-semibold tracking-tight">{category.name}</span>
-                      <span class="pill shrink-0">
+                      <span class="count">
                         {category.count} {category.count === 1 ? "post" : "posts"}
                       </span>
                     </a>

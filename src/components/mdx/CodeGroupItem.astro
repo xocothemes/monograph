@@ -12,15 +12,11 @@ const { label } = Astro.props;
 </div>
 
 <style>
-  /* !important: guards against `.article-body :global(p)` in [slug].astro
-     out-specificity-ing this label when the panel renders inside an article. */
+  /* !important: `.prose p` would otherwise win inside an article. */
   .code-group-fallback-label {
     margin: 0 0 0.5rem !important;
-    font-family: var(--font-mono) !important;
-    font-size: 0.72rem !important;
-    font-weight: 700 !important;
-    letter-spacing: 0.08em !important;
-    text-transform: uppercase !important;
+    font-size: 0.9375rem !important;
+    font-weight: 600 !important;
     line-height: 1.4 !important;
     color: var(--muted-foreground) !important;
   }

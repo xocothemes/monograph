@@ -2,7 +2,7 @@
   "name": "monograph-astro-theme",
   "description": "A text-first Astro blog theme with command-palette search and a light/dark reading mode.",
   "type": "module",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "author": "Andrei Alba",
   "license": "MIT",
   "private": false,

@@ -19,12 +19,7 @@ const categoryList = getCategoryList(allPosts);
   <main id="content" class="outer">
     <div class="canvas">
       <header class="pagehead">
-        <p class="eyebrow">Index</p>
         <h1 class="pagehead-title">Categories</h1>
-        <p class="pagehead-description">
-          {allPosts.length} posts, filed under {categoryList.length}
-          {categoryList.length === 1 ? "category" : "categories"}.
-        </p>
       </header>
 
       <ul class="grid gap-7">
@@ -34,11 +29,11 @@ const categoryList = getCategoryList(allPosts);
               <a href={categoryHref(category.name)} class="link-title">
                 <span class="flex items-baseline justify-between gap-4">
                   <span class="link-title__text text-xl font-semibold tracking-tight">{category.name}</span>
-                  <span class="pill shrink-0">
+                  <span class="count">
                     {category.count} {category.count === 1 ? "post" : "posts"}
                   </span>
                 </span>
-                <span class="mt-2 block max-w-2xl text-pretty text-sm leading-relaxed text-muted-foreground">
+                <span class="mt-2 block max-w-2xl text-pretty leading-relaxed text-muted-foreground">
                   {categoryDescriptions[category.name]}
                 </span>
               </a>

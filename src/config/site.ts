@@ -36,9 +36,9 @@ export const siteConfig = {
     responseTime: "Replies usually go out within two business days.",
   },
   socials: [
-    { label: "Instagram", href: "https://instagram.com" },
-    { label: "TikTok", href: "https://www.tiktok.com" },
-    { label: "YouTube", href: "https://www.youtube.com" },
+    { label: "Instagram", href: "#" },
+    { label: "TikTok", href: "#" },
+    { label: "YouTube", href: "#" },
     { label: "RSS", href: "/rss.xml" },
   ],
 };
@@ -54,5 +54,4 @@ export const navigation = [
 export const footerNavigation = [
   { label: "Contact", href: "/contact/" },
   { label: "Privacy", href: "/privacy/" },
-  { label: "RSS", href: "/rss.xml" },
 ];

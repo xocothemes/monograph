@@ -1,21 +1,16 @@
 ---
 import { getCollection } from "astro:content";
+import Icon from "@/components/Icon.astro";
+import PostCard from "@/components/PostCard.astro";
 import SiteFooter from "@/components/SiteFooter.astro";
 import SiteHeader from "@/components/SiteHeader.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { siteConfig } from "@/config/site";
-import { formatDate, postHref, readingLabel, visiblePosts } from "@/lib/posts";
+import { visiblePosts, type Post } from "@/lib/posts";
 
 const allPosts = visiblePosts(await getCollection("posts"));
-const searchItems = allPosts.map((post) => ({
-  title: post.data.title,
-  excerpt: post.data.excerpt,
-  href: postHref(post),
-  author: post.data.author.name,
-  category: post.data.category,
-  date: formatDate(post.data.date),
-  reading: readingLabel(post),
-}));
+const searchText = ({ data }: Post) =>
+  [data.title, data.excerpt, data.author.name, data.category].join(" ").toLowerCase();
 ---
 
 <BaseLayout
@@ -27,82 +22,59 @@ const searchItems = allPosts.map((post) => ({
   <main id="content" class="outer">
     <div class="canvas">
       <header class="pagehead">
-        <p class="eyebrow">Search</p>
-        <h1 class="pagehead-title">Search posts</h1>
+        <h1 class="pagehead-title">Search</h1>
 
         <form class="mt-8" role="search" aria-label="Post search" action="/search/" method="get">
           <label class="sr-only" for="search-page-input">Search posts</label>
-          <div class="flex gap-2">
+          <div class="search-page-field">
+            <Icon name="magnifying-glass" size={22} class="text-muted-foreground" />
             <input
               id="search-page-input"
               name="q"
               type="search"
-              class="field"
-              placeholder="Title, category, or author..."
+              placeholder="Search posts"
               autocomplete="off"
               data-search-page-input
             />
-            <button type="submit" class="btn btn-solid shrink-0">Search</button>
           </div>
         </form>
 
-        <p class="search-page-summary mt-4 text-sm text-muted-foreground" data-search-page-summary></p>
+        <p class="sr-only" role="status" data-search-page-summary></p>
+        <p class="mt-6 text-muted-foreground" data-search-page-empty hidden>No posts found.</p>
       </header>
 
-      <div class="feed" data-search-page-results></div>
+      <div class="feed">
+        {
+          allPosts.map((post) => (
+            <div hidden data-search-text={searchText(post)}>
+              <PostCard post={post} />
+            </div>
+          ))
+        }
+      </div>
     </div>
   </main>
   <SiteFooter />
 
-  <script is:inline type="application/json" id="search-page-data" set:html={JSON.stringify(searchItems)} />
   <script is:inline>
     (() => {
       const input = document.querySelector("[data-search-page-input]");
-      const results = document.querySelector("[data-search-page-results]");
       const summary = document.querySelector("[data-search-page-summary]");
-      const items = JSON.parse(document.getElementById("search-page-data")?.textContent || "[]");
+      const empty = document.querySelector("[data-search-page-empty]");
+      const items = [...document.querySelectorAll("[data-search-text]")];
 
-      if (!input || !results || !summary) return;
-
-      const escapeHtml = (value) =>
-        String(value).replace(/[&<>"']/g, (character) => ({
-          "&": "&amp;",
-          "<": "&lt;",
-          ">": "&gt;",
-          '"': "&quot;",
-          "'": "&#39;",
-        })[character]);
-
-      const matches = (item, query) =>
-        [item.title, item.excerpt, item.author, item.category]
-          .join(" ")
-          .toLowerCase()
-          .includes(query);
-
-      /* Nothing is listed until there is a query — this page is for searching,
-         not for browsing. The archive covers browsing. */
+      /* Nothing is listed until there is a query. Browsing is the archive's job. */
       const render = () => {
-        const raw = input.value.trim();
-        const query = raw.toLowerCase();
-        const found = query ? items.filter((item) => matches(item, query)) : [];
+        const query = input.value.trim().toLowerCase();
+        let found = 0;
 
-        summary.textContent = query
-          ? `${found.length} ${found.length === 1 ? "result" : "results"} for “${raw}”.`
-          : "";
+        items.forEach((item) => {
+          item.hidden = !query || !item.dataset.searchText.includes(query);
+          if (!item.hidden) found += 1;
+        });
 
-        results.innerHTML = found
-          .map(
-            (item) => `
-              <article>
-                <a href="${escapeHtml(item.href)}" class="link-title">
-                  <h2 class="search-page-title link-title__text">${escapeHtml(item.title)}</h2>
-                  <p class="search-page-excerpt">${escapeHtml(item.excerpt)}</p>
-                  <p class="meta mt-4"><span class="meta-accent">${escapeHtml(item.category)}</span><time>${escapeHtml(item.date)}</time><span>${escapeHtml(item.reading)}</span></p>
-                </a>
-              </article>
-            `,
-          )
-          .join("");
+        empty.hidden = !query || found > 0;
+        summary.textContent = query ? `${found} ${found === 1 ? "result" : "results"}` : "";
       };
 
       input.value = new URLSearchParams(window.location.search).get("q") || "";
@@ -111,27 +83,33 @@ const searchItems = allPosts.map((post) => ({
     })();
   </script>
 
-  <style is:global>
-    .search-page-summary:empty {
+  <style>
+    .search-page-field {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      border-bottom: 1px solid var(--border-strong);
+      transition: border-color var(--duration) var(--ease-out);
+    }
+
+    .search-page-field:focus-within {
+      border-color: var(--foreground);
+    }
+
+    .search-page-field input {
+      min-width: 0;
+      height: 3.5rem;
+      flex: 1;
+      font-size: 1.25rem;
+      outline: none;
+    }
+
+    .search-page-field input::placeholder {
+      color: var(--muted-foreground);
+    }
+
+    .search-page-field input::-webkit-search-cancel-button {
       display: none;
-    }
-
-    .search-page-title {
-      margin: 0;
-      font-family: var(--font-display);
-      font-size: clamp(1.5rem, 3.2vw, 1.875rem);
-      font-weight: 600;
-      letter-spacing: -0.02em;
-      line-height: 1.15;
-      text-wrap: balance;
-    }
-
-    .search-page-excerpt {
-      margin: 0.75rem 0 0;
-      color: color-mix(in srgb, var(--foreground) 88%, transparent);
-      font-size: 1.0625rem;
-      line-height: 1.55;
-      text-wrap: pretty;
     }
   </style>
 </BaseLayout>

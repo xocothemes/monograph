@@ -1,8 +1,10 @@
 ---
 import { Image } from "astro:assets";
 import { getCollection, render } from "astro:content";
-import LocalIcon from "@/components/LocalIcon.astro";
+import Icon from "@/components/Icon.astro";
 import PostCard from "@/components/PostCard.astro";
+import PostMeta from "@/components/PostMeta.astro";
+import ShareSheet from "@/components/ShareSheet.astro";
 import SiteFooter from "@/components/SiteFooter.astro";
 import SiteHeader from "@/components/SiteHeader.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
@@ -18,7 +20,6 @@ import {
   getRelated,
   postHref,
   postSlug,
-  readingLabel,
   visiblePosts,
   type Post,
 } from "@/lib/posts";
@@ -47,25 +48,6 @@ const articleUrl = new URL(postHref(post), siteConfig.siteUrl).toString();
 const socialImage = data.cover
   ? new URL(data.cover.src.src, siteConfig.siteUrl).toString()
   : new URL(siteConfig.socialImage, siteConfig.siteUrl).toString();
-const encodedUrl = encodeURIComponent(articleUrl);
-const encodedTitle = encodeURIComponent(data.title);
-const shareLinks: { label: string; icon: "twitter-x" | "facebook" | "linkedin"; href: string }[] = [
-  {
-    label: "X",
-    icon: "twitter-x",
-    href: `https://twitter.com/intent/tweet?url=${encodedUrl}&text=${encodedTitle}`,
-  },
-  {
-    label: "Facebook",
-    icon: "facebook",
-    href: `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`,
-  },
-  {
-    label: "LinkedIn",
-    icon: "linkedin",
-    href: `https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`,
-  },
-];
 const structuredData = {
   "@context": "https://schema.org",
   "@type": "Article",
@@ -91,49 +73,24 @@ const structuredData = {
   <main id="content" class="outer">
     <article>
       <header class="canvas pt-10 md:pt-14">
-        <p class="meta post-meta">
-          <span class="post-meta__byline">
-            By <a href={authorHref} class="link-sweep post-meta__link">{data.author.name}</a> in{" "}
-            <a href={categoryHref(data.category)} class="link-sweep post-meta__link">{data.category}</a>
-          </span>
-          <span class="post-meta__dates">
-            <span class="meta-accent"><time datetime={data.date.toISOString()}>{formatDate(data.date, "long")}</time></span>
-            <span>{readingLabel(post)}</span>
-          </span>
-        </p>
-
         <h1 class="article-title">{data.title}</h1>
         <p class="article-excerpt">{data.excerpt}</p>
 
-        {data.updatedDate && (
-          <p class="meta mt-5">
-            <span>Updated <time datetime={data.updatedDate.toISOString()}>{formatDate(data.updatedDate)}</time></span>
-          </p>
-        )}
-
-        <div class="mt-8 flex flex-wrap items-center gap-2 border-t border-border pt-6" role="group" aria-labelledby="share-heading">
-          <h2 id="share-heading" class="eyebrow mr-1">Share</h2>
-          {shareLinks.map((link) => (
-            <a
-              href={link.href}
-              target="_blank"
-              rel="noreferrer"
-              class="share-btn"
-              aria-label={`Share ${data.title} on ${link.label}`}
-            >
-              <LocalIcon name={link.icon} className="h-4 w-4" />
-            </a>
-          ))}
-          <button
-            type="button"
-            class="share-btn"
-            data-copy-link
-            data-copy-url={articleUrl}
-            aria-label={`Copy link to ${data.title}`}
-          >
-            <LocalIcon name="link-45deg" className="h-4 w-4" />
+        <div class="article-bar">
+          <div class="meta">
+            <span>
+              By <a href={authorHref} class="link-sweep article-bar__link">{data.author.name}</a> in{" "}
+              <a href={categoryHref(data.category)} class="link-sweep article-bar__link">{data.category}</a>
+            </span>
+            <PostMeta post={post} />
+            {data.updatedDate && (
+              <span>Updated <time datetime={data.updatedDate.toISOString()}>{formatDate(data.updatedDate)}</time></span>
+            )}
+          </div>
+          <button type="button" class="share-btn" data-share-open hidden>
+            <Icon name="share-network" />
+            Share
           </button>
-          <p class="ml-1 text-xs text-muted-foreground" aria-live="polite" data-copy-status></p>
         </div>
       </header>
 
@@ -172,20 +129,22 @@ const structuredData = {
             <div>
               {older && (
                 <a href={postHref(older)} class="link-title link-nudge">
-                  <span class="eyebrow">
-                    <span class="link-nudge__arrow link-nudge__arrow--prev">&larr;</span> Previous
+                  <span class="flex items-center gap-1.5 text-muted-foreground">
+                    <Icon name="arrow-left" size={18} class="link-nudge__arrow link-nudge__arrow--prev" />
+                    Previous
                   </span>
-                  <span class="link-title__text mt-2 block font-semibold leading-snug">{older.data.title}</span>
+                  <span class="link-title__text mt-1.5 block text-lg font-semibold leading-snug tracking-tight text-balance">{older.data.title}</span>
                 </a>
               )}
             </div>
             <div class="sm:text-right">
               {newer && (
                 <a href={postHref(newer)} class="link-title link-nudge">
-                  <span class="eyebrow">
-                    Next <span class="link-nudge__arrow link-nudge__arrow--next">&rarr;</span>
+                  <span class="flex items-center gap-1.5 text-muted-foreground sm:justify-end">
+                    Next
+                    <Icon name="arrow-right" size={18} class="link-nudge__arrow link-nudge__arrow--next" />
                   </span>
-                  <span class="link-title__text mt-2 block font-semibold leading-snug">{newer.data.title}</span>
+                  <span class="link-title__text mt-1.5 block text-lg font-semibold leading-snug tracking-tight text-balance">{newer.data.title}</span>
                 </a>
               )}
             </div>
@@ -204,109 +163,64 @@ const structuredData = {
     )}
   </main>
   <SiteFooter />
+  <ShareSheet title={data.title} url={articleUrl} />
+
+  <template data-copy-template>
+    <button type="button" class="code-copy-button">
+      <Icon name="copy" size={16} class="code-copy-button__copy" />
+      <Icon name="check" size={16} class="code-copy-button__check" />
+      <span aria-live="polite">Copy</span>
+    </button>
+  </template>
 
   <script is:inline>
-    document.querySelectorAll("[data-copy-link]").forEach((button) => {
-      const status = button.parentElement?.querySelector("[data-copy-status]");
+    /* Every code block in the article body gets a copy button. */
+    const copyTemplate = document.querySelector("[data-copy-template]");
 
-      button.addEventListener("click", async () => {
-        const url = button.getAttribute("data-copy-url");
-        if (!url) return;
-
-        try {
-          if (!navigator.clipboard?.writeText) throw new Error("Clipboard API unavailable");
-          await navigator.clipboard.writeText(url);
-          if (status) status.textContent = "Link copied";
-        } catch {
-          if (status) status.textContent = "Copy failed";
-        }
-      });
-    });
-
-    /* Progressive enhancement: every code block in the article body gets a copy
-       button, added client-side so the rendered HTML stays plain. */
-    document.querySelectorAll(".prose pre").forEach((pre, index) => {
-      if (pre.closest(".code-copy-frame")) return;
-
-      const code = pre.querySelector("code");
+    document.querySelectorAll(".prose pre").forEach((pre) => {
       const frame = document.createElement("div");
-      const button = document.createElement("button");
-      const liveRegion = document.createElement("span");
-      const labelId = `code-copy-${index}`;
+      const button = copyTemplate.content.firstElementChild.cloneNode(true);
+      const label = button.lastElementChild;
 
       frame.className = "code-copy-frame";
-      button.type = "button";
-      button.className = "code-copy-button";
-      button.setAttribute("aria-describedby", labelId);
-      button.textContent = "Copy";
-      liveRegion.id = labelId;
-      liveRegion.className = "sr-only";
-      liveRegion.setAttribute("aria-live", "polite");
-
-      pre.parentNode?.insertBefore(frame, pre);
-      frame.append(pre, button, liveRegion);
+      pre.before(frame);
+      frame.append(pre, button);
 
       button.addEventListener("click", async () => {
         try {
-          if (!navigator.clipboard?.writeText) throw new Error("Clipboard API unavailable");
-          await navigator.clipboard.writeText(code?.textContent ?? pre.textContent ?? "");
-          button.textContent = "Copied";
-          liveRegion.textContent = "Code copied";
+          await navigator.clipboard.writeText(pre.textContent ?? "");
+          button.classList.add("is-copied");
+          label.textContent = "Copied";
         } catch {
-          button.textContent = "Failed";
-          liveRegion.textContent = "Copy failed";
+          label.textContent = "Failed";
         }
         window.setTimeout(() => {
-          button.textContent = "Copy";
+          button.classList.remove("is-copied");
+          label.textContent = "Copy";
         }, 1800);
       });
     });
   </script>
 
   <style>
-    .post-meta {
-      column-gap: 0.55rem;
-    }
-
-    /* The byline is a sentence, not a list of dotted items, so it lays out as
-       inline text and keeps normal word spacing instead of the flex gap. */
-    .post-meta__byline {
-      display: inline;
-    }
-
-    .post-meta__link {
-      color: var(--foreground);
-    }
-
-    /* Mirrors `.meta > *`: the dot only takes its 2px box inside a flex item. */
-    .post-meta__dates > * {
-      display: inline-flex;
+    .article-bar {
+      display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 0.4rem;
+      justify-content: space-between;
+      gap: 0.75rem 1.5rem;
+      margin-top: 2rem;
+      border-top: 1px solid var(--border);
+      padding-top: 1.25rem;
     }
 
-    .post-meta__dates > * + *::before {
-      width: 2px;
-      height: 2px;
-      content: "";
-      background: var(--muted-foreground);
-      border-radius: 50%;
-    }
-
-    /* Once the row no longer fits, date and read time drop to a line of their
-       own rather than orphaning the read time under the byline. */
-    @media (max-width: 40rem) {
-      .post-meta__dates {
-        flex-basis: 100%;
-      }
-
-      .post-meta__dates::before {
-        display: none;
-      }
+    .article-bar__link {
+      color: var(--foreground);
+      font-weight: 500;
     }
 
     .article-title {
-      margin: 1.25rem 0 0;
+      margin: 0;
       font-family: var(--font-display);
       font-size: clamp(2.25rem, 6.5vw, 4rem);
       font-weight: 600;
@@ -348,27 +262,22 @@ const structuredData = {
     }
 
     .share-btn {
-      display: inline-grid;
-      width: 2.5rem;
-      height: 2.5rem;
-      place-items: center;
-      border: 1px solid var(--border);
-      background: transparent;
-      color: var(--muted-foreground);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding-block: 0.25rem;
+      font-size: 0.9375rem;
+      font-weight: 500;
       cursor: pointer;
-      padding: 0;
-      border-radius: var(--radius-full);
-      transition:
-        border-color var(--duration) var(--ease-out),
-        color var(--duration) var(--ease-out),
-        transform var(--duration) var(--ease-out);
+      transition: color var(--duration-fast) var(--ease-out);
     }
 
-    .share-btn:hover,
-    .share-btn:focus-visible {
-      border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+    .share-btn[hidden] {
+      display: none;
+    }
+
+    .share-btn:hover {
       color: var(--accent);
-      transform: translateY(-2px);
     }
   </style>
 </BaseLayout>

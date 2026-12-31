@@ -1,6 +1,7 @@
 ---
+import Icon from "@/components/Icon.astro";
 import { navigation, siteConfig } from "@/config/site";
-import { formatDate, postHref, readingLabel, visiblePosts, type Post } from "@/lib/posts";
+import { formatDate, postHref, visiblePosts, type Post } from "@/lib/posts";
 
 interface Props {
   posts: Post[];
@@ -16,7 +17,6 @@ const searchFallback = posts.slice(0, 12).map((post) => ({
   author: post.data.author.name,
   category: post.data.category,
   date: formatDate(post.data.date),
-  reading: readingLabel(post),
 }));
 const isCurrentPath = (href: string) =>
   currentPath === href || (href !== "/" && currentPath.startsWith(href));
@@ -50,10 +50,7 @@ const isCurrentPath = (href: string) =>
           aria-controls="site-search-dialog"
           data-search-toggle
         >
-          <svg aria-hidden="true" class="h-[1.05rem] w-[1.05rem]" viewBox="0 0 24 24" fill="none">
-            <circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.75" />
-            <path d="m16 16 4 4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
-          </svg>
+          <Icon name="magnifying-glass" />
         </a>
 
         <button
@@ -65,13 +62,8 @@ const isCurrentPath = (href: string) =>
           aria-label="Switch to dark mode"
         >
           <span class="theme-switch__knob" aria-hidden="true">
-            <svg class="theme-icon-sun" viewBox="0 0 24 24" fill="none">
-              <path d="M12 4V2M12 22v-2M4 12H2M22 12h-2M5 5 3.5 3.5M20.5 20.5 19 19M19 5l1.5-1.5M3.5 20.5 5 19" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" />
-              <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="2.25" />
-            </svg>
-            <svg class="theme-icon-moon" viewBox="0 0 24 24" fill="none">
-              <path d="M20 14.2A7.4 7.4 0 0 1 9.8 4a8.6 8.6 0 1 0 10.2 10.2Z" stroke="currentColor" stroke-width="2.25" stroke-linejoin="round" />
-            </svg>
+            <Icon name="sun" size={13} class="theme-icon-sun" />
+            <Icon name="moon" size={13} class="theme-icon-moon" />
           </span>
         </button>
 
@@ -82,9 +74,7 @@ const isCurrentPath = (href: string) =>
           aria-expanded="false"
           data-mobile-menu-toggle
         >
-          <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none">
-            <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
-          </svg>
+          <Icon name="list" size={24} />
           <span class="sr-only">Open navigation menu</span>
         </button>
       </div>
@@ -102,10 +92,7 @@ const isCurrentPath = (href: string) =>
   <div class="search-panel" data-search-panel data-empty>
     <form action="/search/" method="get" role="search" aria-label="Site search">
       <div class="search-field">
-        <svg aria-hidden="true" class="search-field-icon" viewBox="0 0 24 24" fill="none">
-          <circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.75" />
-          <path d="m16 16 4 4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
-        </svg>
+        <Icon name="magnifying-glass" class="text-muted-foreground" />
         <h2 id="site-search-title" class="sr-only">Search {siteConfig.name}</h2>
         <label class="sr-only" for="site-search-input">Search posts</label>
         <input
@@ -113,31 +100,19 @@ const isCurrentPath = (href: string) =>
           name="q"
           type="search"
           class="search-input"
-          placeholder="Search posts, categories, authors…"
+          placeholder="Search posts"
           autocomplete="off"
           enterkeyhint="search"
           data-search-input
         />
         <button type="button" class="icon-btn shrink-0" aria-label="Close search" data-search-close>
-          <svg aria-hidden="true" class="h-[1.1rem] w-[1.1rem]" viewBox="0 0 24 24" fill="none">
-            <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
-          </svg>
+          <Icon name="x" />
         </button>
       </div>
 
       <div class="search-body">
-        <div class="search-body-head">
-          <p class="eyebrow" data-search-heading></p>
-          <p id="site-search-summary" class="text-xs text-muted-foreground" data-search-summary aria-live="polite"></p>
-        </div>
+        <p id="site-search-summary" class="sr-only" data-search-summary aria-live="polite"></p>
         <div class="search-results" data-search-results></div>
-      </div>
-
-      <div class="search-foot" aria-hidden="true">
-        <span><kbd>↑</kbd><kbd>↓</kbd> Navigate</span>
-        <span><kbd>↵</kbd> Open</span>
-        <span><kbd data-search-shortcut>Ctrl K</kbd> Toggle</span>
-        <span class="ml-auto hidden sm:inline">Enter searches everything</span>
       </div>
     </form>
   </div>
@@ -154,9 +129,7 @@ const isCurrentPath = (href: string) =>
   <div class="flex items-center justify-between gap-6 border-b border-border px-6 py-4">
     <a href="/" class="wordmark">{siteConfig.name}</a>
     <button type="button" class="icon-btn" data-mobile-menu-close aria-label="Close navigation menu">
-      <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none">
-        <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
-      </svg>
+      <Icon name="x" size={24} />
     </button>
   </div>
 
@@ -186,19 +159,13 @@ const isCurrentPath = (href: string) =>
     const dialog = document.querySelector("[data-search-dialog]");
     const toggle = document.querySelector("[data-search-toggle]");
     const closeButton = dialog?.querySelector("[data-search-close]");
-    const shortcutKey = dialog?.querySelector("[data-search-shortcut]");
     const input = dialog?.querySelector("[data-search-input]");
     const results = dialog?.querySelector("[data-search-results]");
-    const heading = dialog?.querySelector("[data-search-heading]");
     const summary = dialog?.querySelector("[data-search-summary]");
     const panel = dialog?.querySelector("[data-search-panel]");
     const fallback = JSON.parse(document.getElementById("site-search-fallback")?.textContent || "[]");
     let index = [];
     let indexPromise;
-
-    if (shortcutKey && /Mac|iPhone|iPad/.test(navigator.userAgent)) {
-      shortcutKey.textContent = "⌘ K";
-    }
 
     /* The full index is fetched on first open, so the palette costs nothing on
        pages the reader never searches from. */
@@ -248,12 +215,12 @@ const isCurrentPath = (href: string) =>
     const resultMarkup = (item) => `
       <a href="${escapeHtml(item.href)}" class="search-result">
         <span class="search-result-title">${escapeHtml(item.title)}</span>
-        <span class="search-result-meta">${escapeHtml(item.category || "")} &middot; ${escapeHtml(item.date)} &middot; ${escapeHtml(item.reading || "")}</span>
+        <time class="search-result-date">${escapeHtml(item.date)}</time>
       </a>
     `;
 
     const render = async () => {
-      if (!input || !results || !heading || !summary) return;
+      if (!input || !results || !summary) return;
 
       const raw = input.value.trim();
       const query = raw.toLowerCase();
@@ -262,7 +229,6 @@ const isCurrentPath = (href: string) =>
          latest-posts list and no placeholder copy. */
       if (!query) {
         panel?.setAttribute("data-empty", "");
-        heading.textContent = "";
         summary.textContent = "";
         results.innerHTML = "";
         return;
@@ -282,12 +248,11 @@ const isCurrentPath = (href: string) =>
         .slice(0, 7)
         .map(({ item }) => item);
 
-      heading.textContent = "Results";
-      summary.textContent = `${matches.length} ${matches.length === 1 ? "result" : "results"} for “${raw}”.`;
+      summary.textContent = `${matches.length} ${matches.length === 1 ? "result" : "results"} for “${raw}”`;
       results.innerHTML =
         matches.length > 0
           ? matches.map(resultMarkup).join("")
-          : `<p class="search-empty">No posts match that yet. Try a title, topic, or author.</p>`;
+          : `<p class="search-empty">No posts found.</p>`;
     };
 
     const open = () => {
@@ -505,7 +470,6 @@ const isCurrentPath = (href: string) =>
   .search-panel {
     width: 100%;
     overflow: hidden;
-    border: 1px solid var(--border);
     background: var(--card);
     border-radius: var(--radius-md);
     box-shadow: 0 24px 60px rgb(0 0 0 / 22%);
@@ -519,15 +483,7 @@ const isCurrentPath = (href: string) =>
     display: flex;
     align-items: center;
     gap: 0.75rem;
-    border-bottom: 1px solid var(--border);
-    padding: 0 1rem;
-  }
-
-  .search-field-icon {
-    width: 1.1rem;
-    height: 1.1rem;
-    flex: 0 0 auto;
-    color: var(--muted-foreground);
+    padding: 0 0.75rem 0 1.25rem;
   }
 
   .search-input {
@@ -557,25 +513,11 @@ const isCurrentPath = (href: string) =>
     max-height: min(58vh, 28rem);
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding: 0.85rem;
+    padding: 0 0.5rem 0.5rem;
   }
 
-  /* Before the first keystroke the palette is just the input and the shortcut
-     hints, so it stays as small as possible. */
   .search-panel[data-empty] .search-body {
     display: none;
-  }
-
-  .search-panel[data-empty] .search-field {
-    border-bottom-color: transparent;
-  }
-
-  .search-body-head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 1rem;
-    padding: 0 0.35rem 0.6rem;
   }
 
   .search-results {
@@ -584,7 +526,10 @@ const isCurrentPath = (href: string) =>
   }
 
   .search-results :global(.search-result) {
-    display: block;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1.5rem;
     min-width: 0;
     padding: 0.65rem 0.75rem;
     color: var(--foreground);
@@ -603,59 +548,25 @@ const isCurrentPath = (href: string) =>
   }
 
   .search-results :global(.search-result-title) {
-    display: block;
     overflow: hidden;
-    font-size: 0.95rem;
-    font-weight: 600;
+    font-size: 1rem;
+    font-weight: 500;
     line-height: 1.35;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
-  .search-results :global(.search-result-meta) {
-    display: block;
-    margin-top: 0.2rem;
+  .search-results :global(.search-result-date) {
+    flex: none;
     color: var(--muted-foreground);
-    font-size: 0.75rem;
-    letter-spacing: 0.03em;
-    text-transform: uppercase;
+    font-size: 0.875rem;
   }
 
   .search-results :global(.search-empty) {
     margin: 0;
-    padding: 1.75rem 0.75rem;
+    padding: 0.5rem 0.75rem 1rem;
     color: var(--muted-foreground);
     font-size: 0.9375rem;
-  }
-
-  .search-foot {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    border-top: 1px solid var(--border);
-    padding: 0.6rem 1rem;
-    color: var(--muted-foreground);
-    font-size: 0.7rem;
-  }
-
-  .search-foot span {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
-  }
-
-  .search-foot kbd {
-    display: inline-grid;
-    min-width: 1.2rem;
-    height: 1.2rem;
-    place-items: center;
-    border: 1px solid var(--border);
-    background: var(--muted);
-    color: var(--foreground);
-    padding: 0 0.25rem;
-    font-family: var(--font-mono);
-    font-size: 0.62rem;
-    border-radius: var(--radius-xs);
   }
 
   @keyframes search-in {
@@ -687,16 +598,6 @@ const isCurrentPath = (href: string) =>
 
     .search-body {
       max-height: calc(100dvh - 9rem);
-    }
-
-    .search-body-head {
-      align-items: flex-start;
-      flex-direction: column;
-      gap: 0.15rem;
-    }
-
-    .search-foot span:nth-child(-n + 2) {
-      display: none;
     }
   }
 </style>

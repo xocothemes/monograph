@@ -1,0 +1,25 @@
+---
+import Icon from "@/components/Icon.astro";
+import { formatDate, readingLabel, type Post } from "@/lib/posts";
+
+interface Props {
+  post: Post;
+  showReading?: boolean;
+}
+
+const { post, showReading = true } = Astro.props;
+const { date } = post.data;
+---
+
+<span class="meta-item">
+  <Icon name="calendar-blank" size={17} />
+  <time datetime={date.toISOString()}>{formatDate(date)}</time>
+</span>
+{
+  showReading && (
+    <span class="meta-item">
+      <Icon name="clock" size={17} />
+      {readingLabel(post)}
+    </span>
+  )
+}

@@ -12,14 +12,13 @@ const authors = getAllAuthors(allPosts);
 
 <BaseLayout
   title="About"
-  description={`About ${siteConfig.name} — what it publishes and who writes it.`}
+  description={`What ${siteConfig.name} publishes and who writes it.`}
 >
   <SiteHeader posts={allPosts} />
   <main id="content" class="outer">
     <div class="canvas">
       <header class="pagehead">
-        <p class="eyebrow">About</p>
-        <h1 class="pagehead-title">{siteConfig.name}</h1>
+        <h1 class="pagehead-title">About {siteConfig.name}</h1>
         <p class="pagehead-description">{siteConfig.about}</p>
       </header>
 
@@ -43,7 +42,7 @@ const authors = getAllAuthors(allPosts);
           {
             authors.map((author) => (
               <li>
-                <a href={`/author/${authorSlug(author.name)}/`}>{author.name}</a> — {author.role} ({author.posts.length} {author.posts.length === 1 ? "post" : "posts"})
+                <a href={`/author/${authorSlug(author.name)}/`}>{author.name}</a>, {author.role.toLowerCase()}
               </li>
             ))
           }

@@ -30,7 +30,6 @@ export const navigation = [
 export const footerNavigation = [
   { label: "Contact", href: "/contact/" },
   { label: "Privacy", href: "/privacy/" },
-  { label: "RSS", href: "/rss.xml" },
 ];
 ```
 
@@ -131,7 +130,7 @@ command palette, and [src/pages/search.astro](./src/pages/search.astro) serves t
 
 At build time [src/pages/search-index.json.ts](./src/pages/search-index.json.ts) generates
 `/search-index.json` from every published post. The index holds the title, excerpt, category, author,
-date, read time, and URL — never the article body. The palette fetches it the first time a query is
+date, and URL — never the article body. The palette fetches it the first time a query is
 typed, so pages nobody searches from pay nothing for the feature. Results are ranked in tiers: titles
 starting with the query, then titles containing it, then category matches, then excerpt and author
 matches, capped at seven. The full page renders every match.
@@ -178,13 +177,13 @@ Every transition draws on three tokens so hovers feel like one system rather tha
 
 The reusable hover classes are:
 
-| Class                                             | Effect                                                              | Used by                                                          |
-| ------------------------------------------------- | ------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| `.link-title` + `.link-title__text`               | The heading picks up the accent while the excerpt and meta stay put | Feed entries, sidebar rows, category and author lists, prev/next |
-| `.link-sweep`                                     | Underline wipes in from the left                                    | Post byline links                                                |
-| `.nav-link`                                       | Hairline wipes in underneath; stays for the current page            | Header and footer navigation, pagination                         |
-| `.link-nudge` + `.link-nudge__arrow`              | Arrow leans toward its destination                                  | Pagination, prev/next                                            |
-| `.icon-btn`, `.pill`, `.share-btn`, `.social-btn` | Accent tint, and a 2px lift on the round buttons                    | Header controls, category pills, share and social rows           |
+| Class                                | Effect                                                              | Used by                                                          |
+| ------------------------------------ | ------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `.link-title` + `.link-title__text`  | The heading picks up the accent while the excerpt and meta stay put | Feed entries, sidebar rows, category and author lists, prev/next |
+| `.link-sweep`                        | Underline wipes in from the left                                    | Post byline links                                                |
+| `.nav-link`                          | Hairline wipes in underneath; stays for the current page            | Header and footer navigation, pagination                         |
+| `.link-nudge` + `.link-nudge__arrow` | Arrow leans toward its destination                                  | Pagination, prev/next                                            |
+| `.icon-btn`                          | Round tint behind the icon                                          | Header controls, footer social links                             |
 
 Nothing fades out on hover — a hovered item gains emphasis rather than the page losing it. All of it
 collapses to near-instant under `prefers-reduced-motion: reduce`.
@@ -220,17 +219,17 @@ Colors, typography, layout widths, spacing, radii, and motion live in one block 
 [src/styles/global.css](./src/styles/global.css). Editing those custom properties is usually enough
 to restyle the whole theme:
 
-| Token                                           | Controls                                |
-| ----------------------------------------------- | --------------------------------------- |
-| `--accent` / `--accent-strong`                  | Links, dates, hover states, focus rings |
-| `--accent-foreground`                           | Text on an accent-filled surface        |
-| `--foreground` / `--muted-foreground`           | Body text and secondary text            |
-| `--background` / `--card` / `--muted`           | Page, panel, and code surfaces          |
-| `--border` / `--border-strong`                  | Hairlines, buttons, pills               |
-| `--layout-wide` / `--layout-content`            | Page width and reading column width     |
-| `--gutter`                                      | Shared page side padding                |
-| `--space-section`                               | Vertical rhythm between major sections  |
-| `--ease-out` / `--duration` / `--duration-fast` | Every hover and header transition       |
+| Token                                           | Controls                               |
+| ----------------------------------------------- | -------------------------------------- |
+| `--accent` / `--accent-strong`                  | Links, hover states, focus rings       |
+| `--accent-foreground`                           | Text on an accent-filled surface       |
+| `--foreground` / `--muted-foreground`           | Body text and secondary text           |
+| `--background` / `--card` / `--muted`           | Page, panel, and code surfaces         |
+| `--border` / `--border-strong`                  | Hairlines, buttons, fields             |
+| `--layout-wide` / `--layout-content`            | Page width and reading column width    |
+| `--gutter`                                      | Shared page side padding               |
+| `--space-section`                               | Vertical rhythm between major sections |
+| `--ease-out` / `--duration` / `--duration-fast` | Every hover and header transition      |
 
 The dark palette overrides the same names under `:root[data-theme="dark"]`. Note that
 `--accent-foreground` flips to a near-black in dark mode, because the dark accent is a light blue —
@@ -274,11 +273,23 @@ license file if you keep the font.
 
 ## Icons
 
-Social and share icons are local SVGs in [src/icons/bootstrap](./src/icons/bootstrap), rendered
-through [src/components/LocalIcon.astro](./src/components/LocalIcon.astro). To add a network, drop
-its SVG in that folder, register it in `LocalIcon.astro`, and map the label in
-`socialIconByLabel` in [src/components/SiteFooter.astro](./src/components/SiteFooter.astro). The
-bundled icons come from Bootstrap Icons and keep their MIT license notice in the icon folder.
+Every icon is a local SVG from [Phosphor](https://phosphoricons.com) in its Light weight, kept in
+[src/icons/phosphor](./src/icons/phosphor) with the MIT license and rendered through
+[src/components/Icon.astro](./src/components/Icon.astro):
+
+```astro
+<Icon name="calendar-blank" size={18} />
+```
+
+To add one, download its Light SVG, drop it in that folder, and use the file name as `name`. For a new
+social network, also map its label in `socialIconByLabel` in
+[src/components/SiteFooter.astro](./src/components/SiteFooter.astro).
+
+## Share Card
+
+The Share button on a post opens [src/components/ShareSheet.astro](./src/components/ShareSheet.astro).
+Edit the `targets` array there to add, remove, or reorder networks. Touch devices that support it open
+their own share sheet instead. Any `<button data-share-open hidden>` on the page opens the same card.
 
 ## Pages
 

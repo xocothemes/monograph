@@ -1,0 +1,152 @@
+---
+import Icon from "@/components/Icon.astro";
+
+/* Opened by any `[data-share-open]` button. Phones get their own share sheet instead. */
+interface Props {
+  title: string;
+  /** Absolute address of the page being shared. */
+  url: string;
+}
+
+const { title, url } = Astro.props;
+const link = encodeURIComponent(url);
+const text = encodeURIComponent(title);
+const targets = [
+  { label: "Email", icon: "envelope-simple", href: `mailto:?subject=${text}&body=${link}` },
+  { label: "WhatsApp", icon: "whatsapp-logo", href: `https://api.whatsapp.com/send?text=${text}%20${link}` },
+  { label: "Facebook", icon: "facebook-logo", href: `https://www.facebook.com/sharer/sharer.php?u=${link}` },
+  { label: "X", icon: "x-logo", href: `https://x.com/intent/post?text=${text}&url=${link}` },
+  { label: "Threads", icon: "threads-logo", href: `https://www.threads.net/intent/post?text=${text}&url=${link}` },
+  { label: "LinkedIn", icon: "linkedin-logo", href: `https://www.linkedin.com/sharing/share-offsite/?url=${link}` },
+  { label: "Reddit", icon: "reddit-logo", href: `https://www.reddit.com/submit?url=${link}&title=${text}` },
+  { label: "Telegram", icon: "telegram-logo", href: `https://t.me/share/url?url=${link}&text=${text}` },
+];
+---
+
+<dialog class="sheet" aria-labelledby="share-title" data-share-sheet data-title={title} data-url={url}>
+  <div class="sheet__panel">
+    <div class="sheet__top">
+      <h2 id="share-title">Share this post</h2>
+      <button type="button" class="icon-btn" aria-label="Close" data-share-close><Icon name="x" /></button>
+    </div>
+    <ul>
+      {
+        targets.map((target) => (
+          <li>
+            <a href={target.href} target="_blank" rel="noopener noreferrer" data-share-target>
+              <Icon name={target.icon} size={22} />
+              {target.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <button type="button" class="btn btn-solid btn-block" data-share-copy>
+      <Icon name="link" size={18} />
+      <span aria-live="polite" data-share-label>Copy link</span>
+    </button>
+  </div>
+</dialog>
+
+<script>
+  const sheet = document.querySelector<HTMLDialogElement>("[data-share-sheet]");
+
+  if (sheet) {
+    const { title, url } = sheet.dataset as { title: string; url: string };
+    const label = sheet.querySelector<HTMLElement>("[data-share-label]")!;
+    let restore = 0;
+
+    document.querySelectorAll<HTMLButtonElement>("[data-share-open]").forEach((button) => {
+      button.hidden = false;
+      button.addEventListener("click", async () => {
+        // `canShare` rather than `share`: some desktop browsers expose `share` and reject every call.
+        if (window.matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ title, url })) {
+          await navigator.share({ title, url }).catch(() => undefined);
+          return;
+        }
+        sheet.showModal();
+      });
+    });
+
+    sheet.addEventListener("click", (event) => {
+      const target = event.target as Element;
+      if (target === sheet || target.closest("[data-share-close], [data-share-target]")) sheet.close();
+    });
+
+    sheet.querySelector("[data-share-copy]")!.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(url);
+        label.textContent = "Copied";
+      } catch {
+        label.textContent = "Could not copy";
+      }
+      clearTimeout(restore);
+      restore = window.setTimeout(() => (label.textContent = "Copy link"), 2400);
+    });
+  }
+</script>
+
+<style>
+  .sheet {
+    width: min(26rem, 100% - 2.5rem);
+    margin: auto;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: var(--card);
+    color: var(--foreground);
+    padding: 0;
+    box-shadow: 0 24px 60px rgb(0 0 0 / 22%);
+  }
+
+  .sheet[open] {
+    animation: sheet-in 0.28s var(--ease-out);
+  }
+
+  .sheet::backdrop {
+    background: rgb(0 0 0 / 45%);
+  }
+
+  .sheet__panel {
+    padding: 1.25rem 1.5rem 1.5rem;
+  }
+
+  .sheet__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-right: -0.5rem;
+  }
+
+  h2 {
+    font-size: 1.375rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-block: 0.75rem 1.25rem;
+  }
+
+  li a {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding-block: 0.625rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+
+  li a:hover {
+    color: var(--accent);
+  }
+
+  @keyframes sheet-in {
+    from {
+      opacity: 0;
+      transform: translateY(0.75rem);
+    }
+  }
+</style>

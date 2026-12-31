@@ -1,0 +1,20 @@
+---
+/** Inlines a Phosphor icon by file name from `src/icons/phosphor`. */
+interface Props {
+  name: string;
+  size?: number;
+  class?: string;
+}
+
+const { name, size = 20, class: className } = Astro.props;
+const files = import.meta.glob<string>("/src/icons/phosphor/*.svg", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+});
+const file = files[`/src/icons/phosphor/${name}.svg`];
+if (!file) throw new Error(`Icon "${name}" is not in src/icons/phosphor.`);
+const svg = file.replace("<svg ", `<svg width="${size}" height="${size}" focusable="false" `);
+---
+
+<span class:list={["icon", className]} aria-hidden="true" set:html={svg} />

@@ -1,6 +1,7 @@
 ---
 import { getCollection } from "astro:content";
 import type { GetStaticPaths, Page } from "astro";
+import Icon from "@/components/Icon.astro";
 import PostCard from "@/components/PostCard.astro";
 import SiteFooter from "@/components/SiteFooter.astro";
 import SiteHeader from "@/components/SiteHeader.astro";
@@ -31,11 +32,7 @@ const nextUrl = withTrailingSlash(page.url.next);
   <main id="content" class="outer">
     <div class="canvas">
       <header class="pagehead">
-        <p class="eyebrow">Archive</p>
-        <h1 class="pagehead-title">All posts</h1>
-        <p class="pagehead-description">
-          {page.total} {page.total === 1 ? "post" : "posts"}, newest first. Page {page.currentPage} of {page.lastPage}.
-        </p>
+        <h1 class="pagehead-title">Archive</h1>
       </header>
 
       <div class="feed">
@@ -46,22 +43,24 @@ const nextUrl = withTrailingSlash(page.url.next);
         {
           prevUrl ? (
             <a href={prevUrl} class="nav-link link-nudge">
-              <span class="link-nudge__arrow link-nudge__arrow--prev">&larr;</span> Newer
+              <Icon name="arrow-left" size={18} class="link-nudge__arrow link-nudge__arrow--prev" />
+              Newer
             </a>
           ) : (
-            <span class="nav-link opacity-40">&larr; Newer</span>
+            <span />
           )
         }
-        <span class="text-xs tracking-widest text-muted-foreground uppercase">
-          Page {page.currentPage} / {page.lastPage}
+        <span class="count">
+          Page {page.currentPage} of {page.lastPage}
         </span>
         {
           nextUrl ? (
             <a href={nextUrl} class="nav-link link-nudge">
-              Older <span class="link-nudge__arrow link-nudge__arrow--next">&rarr;</span>
+              Older
+              <Icon name="arrow-right" size={18} class="link-nudge__arrow link-nudge__arrow--next" />
             </a>
           ) : (
-            <span class="nav-link opacity-40">Older &rarr;</span>
+            <span />
           )
         }
       </nav>

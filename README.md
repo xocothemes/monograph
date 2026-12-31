@@ -9,12 +9,13 @@
 
 **Live preview:** https://monograph.xocoweb.workers.dev/
 
-Monograph is a free Astro theme for essays, notes, and long-form writing. It is text-first by design: the feed is a reading list rather than a card grid, so titles and excerpts carry the page and covers appear on the post itself. Type is monochrome with a single ink-blue accent held back for links, dates, and hover states, articles read in one centred column, and every hover runs on the same easing curve so nothing calls attention to itself. Categories, navigation, and SEO defaults come from a small set of config files, content is Markdown or MDX validated by Astro content collections, and the output is static: fast pages, crawlable articles, and no framework islands to hydrate.
+Monograph is a free Astro theme for essays, notes, and long-form writing. It is text-first by design: the feed is a reading list rather than a card grid, so titles and excerpts carry the page and covers appear on the post itself. Type is monochrome with a single ink-blue accent held back for links and hover states, articles read in one centred column, and every hover runs on the same easing curve so nothing calls attention to itself. Categories, navigation, and SEO defaults come from a small set of config files, content is Markdown or MDX validated by Astro content collections, and the output is static: fast pages, crawlable articles, and no framework islands to hydrate.
 
 ## Features
 
 - Text-first front page: a large latest post, a whitespace-separated feed with no thumbnails, and a sticky sidebar holding the about blurb, a subscribe form, featured posts, and categories with post counts
-- Article pages with a single 720px reading column, a byline that reads "By author in category", a share row above the feature image, copy-link, previous/next navigation, and related posts
+- Article pages with a single 720px reading column, a byline that reads "By author in category", previous/next navigation, and related posts
+- Share card on every post with eight share targets and copy link, and the device's own share sheet on phones
 - Categories as the only taxonomy: one short configured list, a `/categories/` index with descriptions and counts, and a generated archive per category
 - Author, archive, search, about, contact, privacy, and 404 pages, plus RSS, sitemap, and `robots.txt`
 - Built-in client-side search with a keyboard-friendly command palette and a dedicated results page — no search service and no database, and nothing listed until the first keystroke
@@ -24,7 +25,8 @@ Monograph is a free Astro theme for essays, notes, and long-form writing. It is 
 - Reusable MDX content components — `Callout` (note/tip/warning/danger) and tabbed `CodeGroup` code samples — available in any post with no imports
 - Frontmatter validation for titles, excerpts, categories, dates, authors, covers, featured, and drafts
 - Sticky header that hides while scrolling down and slides back in on the way up
-- Restrained hover motion on one easing curve: titles pick up the accent, inline links wipe an underline in, arrows lean toward their destination, and icon buttons lift
+- Restrained hover motion on one easing curve: titles pick up the accent, inline links wipe an underline in, and arrows lean toward their destination
+- One icon set, Phosphor Light, across the interface, post dates, and read times
 - Optional feature images, capped in height and shown on the post only, never in a feed
 - Central site, navigation, category, social, and SEO defaults
 - Canonical URLs, sitemap generation, RSS, Open Graph, Twitter/X cards, and JSON-LD

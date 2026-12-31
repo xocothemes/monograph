@@ -2,6 +2,19 @@
 
 All notable changes to Monograph are documented here.
 
+## 1.1.0 - 2026-12-31
+
+- Share card on posts, with the device's own share sheet on phones.
+- Phosphor icons across the theme.
+- Icons beside post dates and read times.
+- Removed the small labels above page titles.
+- Navigation, section headings, and post details are set in sentence case.
+- The article byline, date, and share button sit in one row under the excerpt.
+- Restyled callouts, quotes, and code copy buttons.
+- Post counts are plain text.
+- Simpler search palette and search page.
+- Demo social links point to `#`.
+
 ## 1.0.2 - 2026-12-11
 
 - Updated Astro to 7.5.0 and other dependencies.

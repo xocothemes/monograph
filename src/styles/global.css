@@ -226,7 +226,7 @@
   }
 
   .pagehead-title {
-    margin: 0.75rem 0 0;
+    margin: 0;
     font-family: var(--font-display);
     font-size: clamp(2.25rem, 6vw, 3.5rem);
     font-weight: 600;
@@ -239,8 +239,8 @@
     max-width: 34rem;
     margin: 1rem 0 0;
     color: var(--muted-foreground);
-    font-size: 1.0625rem;
-    line-height: 1.6;
+    font-size: 1.1875rem;
+    line-height: 1.5;
     text-wrap: pretty;
   }
 
@@ -261,27 +261,21 @@
     transform: translateY(0);
   }
 
-  /* ---------------------------------------------------------- typography --- */
-
-  .eyebrow {
-    font-size: 0.75rem;
-    font-weight: 500;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--muted-foreground);
+  .icon {
+    display: inline-grid;
+    flex: none;
   }
 
-  /* Small uppercase section label with a hairline running out to the end of
-     the column. */
+  /* ---------------------------------------------------------- typography --- */
+
+  /* Section label with a hairline running out to the end of the column. */
   .section-title {
     display: flex;
     align-items: center;
     margin: 0 0 1.75rem;
-    font-size: 0.75rem;
-    font-weight: 500;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--foreground);
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
   }
 
   .section-title::after {
@@ -292,36 +286,32 @@
     background: var(--border);
   }
 
-  /* Uppercase byline/date row; children are separated by a small dot. */
+  /* Byline, date, and read time, set apart by space. */
   .meta {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.4rem;
-    font-size: 0.75rem;
-    font-weight: 500;
-    line-height: 1.4;
-    letter-spacing: 0.03em;
-    text-transform: uppercase;
+    gap: 0.35rem 1.1rem;
     color: var(--muted-foreground);
+    font-size: 0.875rem;
+    line-height: 1.4;
   }
 
-  .meta > * {
+  .meta-item {
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
   }
 
-  .meta > * + *::before {
-    width: 2px;
-    height: 2px;
-    content: "";
-    background: var(--muted-foreground);
-    border-radius: 50%;
+  .meta-strong {
+    color: var(--foreground);
+    font-weight: 500;
   }
 
-  .meta-accent {
-    color: var(--accent);
+  .count {
+    flex: none;
+    color: var(--muted-foreground);
+    font-size: 0.875rem;
   }
 
   .link-quiet {
@@ -471,41 +461,17 @@
     opacity: 0.6;
   }
 
-  .pill {
-    display: inline-flex;
-    align-items: center;
-    border: 1px solid var(--border);
-    padding: 0.3rem 0.7rem;
-    font-size: 0.75rem;
-    line-height: 1.2;
-    text-decoration: none;
-    color: var(--muted-foreground);
-    border-radius: var(--radius-full);
-    transition:
-      border-color var(--duration) var(--ease-out),
-      background-color var(--duration) var(--ease-out),
-      color var(--duration) var(--ease-out);
-  }
-
-  a.pill:hover,
-  a.pill:focus-visible,
-  .link-title:hover .pill {
-    border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
-    background: color-mix(in srgb, var(--accent) 7%, transparent);
-    color: var(--accent);
-  }
-
   .icon-btn {
     display: inline-grid;
-    width: 2.25rem;
-    height: 2.25rem;
+    width: 2.5rem;
+    height: 2.5rem;
     place-items: center;
     border: 0;
     background: transparent;
     color: var(--foreground);
     cursor: pointer;
     padding: 0;
-    border-radius: var(--radius-sm);
+    border-radius: 50%;
     transition:
       background-color var(--duration) var(--ease-out),
       color var(--duration) var(--ease-out);
@@ -553,10 +519,11 @@
 
   .nav-link {
     position: relative;
-    font-size: 0.75rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.9375rem;
     font-weight: 500;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
     text-decoration: none;
     color: var(--muted-foreground);
     transition: color var(--duration-fast) var(--ease-out);
@@ -572,7 +539,7 @@
   .nav-link::after {
     position: absolute;
     right: 0;
-    bottom: -0.4rem;
+    bottom: -0.25rem;
     left: 0;
     height: 1px;
     content: "";
@@ -629,11 +596,6 @@
 
   :root[data-theme="dark"] .theme-switch__knob {
     transform: translateX(1.2rem);
-  }
-
-  .theme-switch__knob svg {
-    width: 0.7rem;
-    height: 0.7rem;
   }
 
   /* Show the icon for the active mode; the knob's position says which way the
@@ -760,12 +722,11 @@
 
   .prose blockquote {
     margin: 2rem 0;
-    border-left: 2px solid var(--border-strong);
-    padding: 0.25rem 0 0.25rem 1.4rem;
-    font-family: var(--font-serif);
-    font-size: 1.1875rem;
-    font-style: italic;
-    line-height: 1.6;
+    border-left: 1px solid var(--border-strong);
+    padding: 0.125rem 0 0.125rem 1.5rem;
+    font-size: 1.3125rem;
+    letter-spacing: -0.012em;
+    line-height: 1.5;
     color: var(--foreground);
   }
 
@@ -833,11 +794,7 @@
   }
 
   .prose th {
-    font-size: 0.75rem;
     font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--muted-foreground);
   }
 
   /* ---------------------------------------------------------------- code --- */
@@ -886,23 +843,29 @@
     position: absolute;
     top: 0.6rem;
     right: 0.6rem;
-    border: 1px solid var(--border);
-    background: var(--card);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    background: transparent;
     color: var(--muted-foreground);
     cursor: pointer;
     padding: 0.25rem 0.5rem;
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    font-weight: 600;
+    font-size: 0.875rem;
     border-radius: var(--radius-xs);
-    transition:
-      border-color 160ms ease,
-      color 160ms ease;
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+
+  .code-copy-button__check,
+  .is-copied .code-copy-button__copy {
+    display: none;
+  }
+
+  .is-copied .code-copy-button__check {
+    display: inline-grid;
   }
 
   .code-copy-button:hover,
   .code-copy-button:focus-visible {
-    border-color: var(--border-strong);
     color: var(--foreground);
   }
 }

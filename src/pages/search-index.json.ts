@@ -1,5 +1,5 @@
 import { getCollection } from "astro:content";
-import { formatDate, postHref, readingLabel, visiblePosts } from "@/lib/posts";
+import { formatDate, postHref, visiblePosts } from "@/lib/posts";
 
 /**
  * Static search index consumed by the header command palette. It holds post
@@ -15,7 +15,6 @@ export async function GET() {
     author: post.data.author.name,
     category: post.data.category,
     date: formatDate(post.data.date),
-    reading: readingLabel(post),
   }));
 
   return new Response(JSON.stringify(index), {

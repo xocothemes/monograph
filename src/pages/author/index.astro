@@ -15,11 +15,7 @@ const authors = getAllAuthors(allPosts);
   <main id="content" class="outer">
     <div class="canvas">
       <header class="pagehead">
-        <p class="eyebrow">Index</p>
         <h1 class="pagehead-title">Authors</h1>
-        <p class="pagehead-description">
-          {authors.length} {authors.length === 1 ? "person writes" : "people write"} here.
-        </p>
       </header>
 
       <ul class="grid gap-5">
@@ -29,9 +25,9 @@ const authors = getAllAuthors(allPosts);
               <a href={`/author/${author.slug}/`} class="link-title flex items-baseline justify-between gap-4">
                 <span>
                   <span class="link-title__text block text-xl font-semibold tracking-tight">{author.name}</span>
-                  <span class="mt-1 block text-sm text-muted-foreground">{author.role}</span>
+                  <span class="mt-1 block text-muted-foreground">{author.role}</span>
                 </span>
-                <span class="pill shrink-0">
+                <span class="count">
                   {author.posts.length} {author.posts.length === 1 ? "post" : "posts"}
                 </span>
               </a>
